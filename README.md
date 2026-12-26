@@ -1,5 +1,7 @@
 # devops-capstone-project
 
+![Build Status](https://github.com/malikhamza0546/devops-capstone-project/actions/workflows/ci-build.yaml/badge.svg)
+
 ## Customer Accounts Microservice
 
 This project is part of the IBM DevOps Capstone Project.
