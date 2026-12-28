@@ -186,7 +186,7 @@ class TestAccountService(TestCase):
 
         for key, value in headers.items():
             self.assertEqual(response.headers.get(key), value)
-    
+
     def test_cors_headers(self):
         """It should return CORS headers"""
         response = self.client.get(
