@@ -1,25 +1,35 @@
 
+#
 # This pipeline needs the following tasks:
 #   - git-clone
 #   - flake8
 #   - nose (custom task in tasks.yaml)
-#   - buildah (ClusterTask)
+#   - buildah
+#   - openshift-client
+#
 ---
 apiVersion: tekton.dev/v1beta1
 kind: Pipeline
 metadata:
   name: cd-pipeline
+
 spec:
   workspaces:
     - name: pipeline-workspace
 
   params:
     - name: repo-url
+      type: string
+
     - name: branch
+      type: string
       default: main
+
     - name: build-image
+      type: string
 
   tasks:
+    # 1. Clean the workspace
     - name: init
       workspaces:
         - name: source
@@ -27,6 +37,7 @@ spec:
       taskRef:
         name: cleanup
 
+    # 2. Clone the GitHub repository
     - name: clone
       workspaces:
         - name: output
@@ -41,6 +52,7 @@ spec:
       runAfter:
         - init
 
+    # 3. Check code quality using Flake8
     - name: lint
       workspaces:
         - name: source
@@ -59,6 +71,7 @@ spec:
       runAfter:
         - clone
 
+    # 4. Run unit tests using Nose
     - name: tests
       workspaces:
         - name: source
@@ -73,6 +86,7 @@ spec:
       runAfter:
         - clone
 
+    # 5. Build and push the Docker image
     - name: build
       workspaces:
         - name: source
@@ -86,3 +100,23 @@ spec:
       runAfter:
         - tests
         - lint
+
+    # 6. Deploy the application to OpenShift
+    - name: deploy
+      workspaces:
+        - name: manifest-dir
+          workspace: pipeline-workspace
+      taskRef:
+        name: openshift-client
+        kind: ClusterTask
+      params:
+        - name: SCRIPT
+          value: |
+            echo "Updating manifest..."
+            sed -i "s|IMAGE_NAME_HERE|$(params.build-image)|g" deploy/deployment.yaml
+            cat deploy/deployment.yaml
+            echo "Deploying to OpenShift..."
+            oc apply -f deploy/
+            oc get pods -l app=accounts
+      runAfter:
+        - build

@@ -19,7 +19,7 @@ spec:
         app: accounts
     spec:
       containers:
-      - image: us.icr.io/sn-labs-malikhamza05/accounts:1
+      - image: IMAGE_NAME_HEREs
         name: accounts
         env:
         - name: DATABASE_HOST
