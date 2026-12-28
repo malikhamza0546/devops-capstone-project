@@ -19,7 +19,7 @@ spec:
         app: accounts
     spec:
       containers:
-      - image: IMAGE_NAME_HEREs
+      - image: IMAGE_NAME_HERE
         name: accounts
         env:
         - name: DATABASE_HOST
